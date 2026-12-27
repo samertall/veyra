@@ -13,7 +13,7 @@ export default function Dashboard() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
-  useEffect(() => { api('/api/stats').then(setS).catch(() => {}); }, []);
+  useEffect(() => { api('/api/stats').then(setS).catch(() => setErr(t('s.failed'))); }, []);
 
   async function generate() {
     setBusy(true); setErr('');
@@ -23,6 +23,7 @@ export default function Dashboard() {
     } catch (e: any) { setErr(e.message); setBusy(false); }
   }
 
+  if (!s && err) return <div role="alert" className="row">{err} <button className="btn" onClick={() => window.location.reload()}>{t('dash.title')} ↻</button></div>;
   if (!s) return <p className="muted">{t('c.loading')}</p>;
   const max = Math.max(1, ...s.days.map((d: any) => d.completed + d.failed));
   const money = new Intl.NumberFormat(locale, { style: 'currency', currency: s.currency || 'USD', maximumFractionDigits: 0 }).format(s.moneySaved);
@@ -38,9 +39,10 @@ export default function Dashboard() {
         <div className="card kpi"><span className="l">{t('dash.money')}</span><span className="v">{money}</span></div>
       </div>
 
-      <div className="grid cols-2" style={{ marginTop: 16, gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr)' }}>
+      <div className="grid insights">
         <div className="card">
           <h2 className="sec">{t('dash.chart')}</h2>
+          <div className="legend"><span>{t('s.completed')}</span><span>{t('s.failed')}</span></div>
           <div className="chart" role="img" aria-label={t('dash.chart')}>
             {s.days.map((d: any) => (
               <div className="col" key={d.day} title={`${d.day}: ${d.completed} / ${d.failed}`}>
@@ -65,7 +67,7 @@ export default function Dashboard() {
       <div className="card" style={{ marginTop: 16 }}>
         <h2 className="sec">{t('dash.quick.t')}</h2>
         <div className="stack">
-          <textarea placeholder={t('dash.quick.ph')} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea aria-label={t('dash.quick.t')} placeholder={t('dash.quick.ph')} value={text} onChange={(e) => setText(e.target.value)} />
           <div className="row">
             <button className="btn primary" disabled={busy || text.trim().length < 8} onClick={generate}>{busy ? t('dash.generating') : t('dash.quick.btn')}</button>
             {err && <span className="error">{err}</span>}
